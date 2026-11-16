@@ -15,8 +15,8 @@ export function AddButton({ onClick }: { onClick: () => void }) {
       type="button"
       onClick={onClick}
       aria-label="Novo lançamento"
-      className="fixed right-4 z-20 grid size-14 place-items-center rounded-full bg-primary text-primary-fg shadow-lg"
-      style={{ bottom: "calc(5rem + env(safe-area-inset-bottom))" }}
+      className="fixed right-4 z-20 grid size-14 place-items-center rounded-2xl bg-primary text-primary-fg shadow-[0_8px_24px_-8px_color-mix(in_srgb,var(--primary)_70%,transparent)] hover:brightness-110 sm:right-[max(1.5rem,calc(50vw-21rem))]"
+      style={{ bottom: "calc(5.25rem + env(safe-area-inset-bottom))" }}
     >
       <PlusIcon className="size-7" />
     </button>
@@ -61,14 +61,14 @@ export function TransactionsView({ transactions, accounts }: { transactions: Tra
         <div className="space-y-5">
           {[...groups.entries()].map(([date, items]) => (
             <section key={date}>
-              <h3 className="mb-2 px-1 text-xs font-semibold tracking-wide text-muted uppercase">{dayLabel(date)}</h3>
+              <h3 className="mb-2 px-1 text-sm font-semibold text-muted first-letter:uppercase">{dayLabel(date)}</h3>
               <ul className="card divide-y divide-border">
                 {items.map((t) => (
                   <li key={t.id} className="flex items-center gap-2">
                     <button
                       type="button"
                       onClick={() => setEditing(t)}
-                      className="flex min-w-0 flex-1 items-center justify-between gap-3 py-3 pl-4 text-left"
+                      className="flex min-w-0 flex-1 items-center justify-between gap-3 py-3 pl-4 text-left hover:bg-surface-2/50"
                     >
                       <span className="min-w-0">
                         <span className="block truncate font-medium">{t.description}</span>
@@ -76,7 +76,7 @@ export function TransactionsView({ transactions, accounts }: { transactions: Tra
                           {t.category} · {t.accountName}
                         </span>
                       </span>
-                      <span className={`tabular shrink-0 font-semibold ${t.kind === "receita" ? "text-income" : "text-expense"}`}>
+                      <span className={`figure shrink-0 font-semibold ${t.kind === "receita" ? "text-income" : "text-expense"}`}>
                         {t.kind === "receita" ? "+" : "-"} {formatBRL(t.amountCents)}
                       </span>
                     </button>

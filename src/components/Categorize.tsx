@@ -30,7 +30,7 @@ export function QuickEntry() {
 
   return (
     <form onSubmit={submit} className="card space-y-2 p-4">
-      <label htmlFor="quick" className="block text-sm font-semibold">
+      <label htmlFor="quick" className="block font-display text-base font-semibold">
         Lançamento rápido
       </label>
       <div className="flex gap-2">

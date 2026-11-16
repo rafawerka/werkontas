@@ -1,3 +1,4 @@
+import { AccountCard } from "@/components/AccountCard";
 import { MonthNav } from "@/components/MonthNav";
 import { NewTransaction } from "@/components/TransactionsView";
 import { parseMonth } from "@/lib/dates";
@@ -10,63 +11,60 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
   const maxCategory = data.categories[0]?.total ?? 0;
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       <MonthNav month={month} basePath="/" />
 
-      <section className="card p-5">
-        <p className="text-sm text-muted">Saldo do mês</p>
-        <p className={`tabular mt-1 text-3xl font-bold ${data.balance < 0 ? "text-expense" : ""}`}>
+      <section className="banknote px-5 pt-5 pb-6" aria-label="Saldo do mês">
+        <div className="flex items-baseline justify-between gap-3">
+          <p className="text-sm font-medium banknote-muted">Saldo do mês</p>
+          <p className="font-display text-sm font-semibold text-gold">werkontas</p>
+        </div>
+        <p
+          className={`figure mt-3 text-[2.6rem] leading-none font-bold ${data.balance < 0 ? "note-expense" : ""}`}
+        >
           {formatBRL(data.balance)}
         </p>
-        <div className="mt-4 grid grid-cols-2 gap-3">
-          <div className="rounded-xl bg-surface-2 p-3">
-            <p className="text-xs text-muted">Receitas</p>
-            <p className="tabular font-semibold text-income">{formatBRL(data.income)}</p>
+        <dl className="mt-6 grid grid-cols-2 gap-4 border-t border-[var(--note-rule)] pt-4">
+          <div>
+            <dt className="text-xs banknote-muted">Receitas</dt>
+            <dd className="figure mt-0.5 text-lg font-semibold note-income">{formatBRL(data.income)}</dd>
           </div>
-          <div className="rounded-xl bg-surface-2 p-3">
-            <p className="text-xs text-muted">Despesas</p>
-            <p className="tabular font-semibold text-expense">{formatBRL(data.expense)}</p>
+          <div>
+            <dt className="text-xs banknote-muted">Despesas</dt>
+            <dd className="figure mt-0.5 text-lg font-semibold note-expense">{formatBRL(data.expense)}</dd>
           </div>
-        </div>
+        </dl>
       </section>
 
-      <section>
-        <h2 className="mb-2 px-1 text-sm font-semibold text-muted">Contas</h2>
+      <section className="space-y-2.5">
+        <h2 className="section-title">Contas</h2>
         <ul className="grid gap-3 sm:grid-cols-2">
           {data.accounts.map((a) => (
-            <li key={a.id} className="card p-4">
-              <p className="truncate font-medium">{a.name}</p>
-              <p className="text-xs text-muted">{a.kind === "credito" ? "Fatura do mês" : "Entradas menos saídas"}</p>
-              <p
-                className={`tabular mt-2 text-xl font-semibold ${
-                  a.kind === "credito" ? "" : a.value < 0 ? "text-expense" : "text-income"
-                }`}
-              >
-                {formatBRL(a.value)}
-              </p>
+            <li key={a.id}>
+              <AccountCard name={a.name} kind={a.kind} value={a.value} />
             </li>
           ))}
         </ul>
       </section>
 
-      <section>
-        <h2 className="mb-2 px-1 text-sm font-semibold text-muted">Gastos por categoria</h2>
+      <section className="space-y-2.5">
+        <h2 className="section-title">Gastos por categoria</h2>
         {data.categories.length === 0 ? (
           <p className="card p-4 text-sm text-muted">Nenhuma despesa neste mês.</p>
         ) : (
-          <ul className="card space-y-3 p-4">
+          <ul className="card space-y-4 p-4">
             {data.categories.map((c) => (
               <li key={c.category}>
-                <div className="mb-1 flex justify-between gap-2 text-sm">
-                  <span>{c.category}</span>
-                  <span className="tabular text-muted">
+                <div className="mb-1.5 flex items-baseline justify-between gap-2 text-sm">
+                  <span className="font-medium">{c.category}</span>
+                  <span className="tabular">
                     {formatBRL(c.total)}
-                    <span className="ml-2 inline-block w-9 text-right text-xs">
+                    <span className="ml-2 inline-block w-9 text-right text-xs text-muted">
                       {Math.round((c.total / data.expense) * 100)}%
                     </span>
                   </span>
                 </div>
-                <div className="h-2 overflow-hidden rounded-full bg-surface-2">
+                <div className="meter">
                   <div className="h-full rounded-full bg-primary" style={{ width: `${(c.total / maxCategory) * 100}%` }} />
                 </div>
               </li>

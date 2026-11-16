@@ -15,20 +15,20 @@ export default async function AccountsPage() {
 
   return (
     <div className="space-y-6">
-      <h1 className="pt-2 text-xl font-semibold">Contas</h1>
+      <h1 className="page-title px-1 pt-2">Contas</h1>
 
       <section className="space-y-2">
-        <h2 className="px-1 text-sm font-semibold text-muted">Suas contas</h2>
+        <h2 className="section-title">Suas contas</h2>
         <AccountsManager accounts={accounts} />
       </section>
 
       <section className="space-y-2">
-        <h2 className="px-1 text-sm font-semibold text-muted">Conexão com o banco (Open Finance)</h2>
+        <h2 className="section-title">Conexão com o banco (Open Finance)</h2>
         <PluggyPanel configured={isPluggyConfigured()} items={items} />
       </section>
 
       <section className="space-y-2">
-        <h2 className="px-1 text-sm font-semibold text-muted">Importar arquivo</h2>
+        <h2 className="section-title">Importar arquivo</h2>
         <ImportPanel accounts={options} />
       </section>
 

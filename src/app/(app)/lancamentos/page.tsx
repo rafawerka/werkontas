@@ -18,16 +18,16 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
   return (
     <div className="space-y-4">
       <MonthNav month={month} basePath="/lancamentos" />
-      <div className="flex justify-between px-1 text-sm">
-        <span>
-          <span className="text-muted">Receitas </span>
-          <span className="tabular font-semibold text-income">{formatBRL(income)}</span>
-        </span>
-        <span>
-          <span className="text-muted">Despesas </span>
-          <span className="tabular font-semibold text-expense">{formatBRL(expense)}</span>
-        </span>
-      </div>
+      <dl className="card grid grid-cols-2 divide-x divide-border">
+        <div className="px-4 py-3">
+          <dt className="text-xs text-muted">Receitas</dt>
+          <dd className="figure font-semibold text-income">{formatBRL(income)}</dd>
+        </div>
+        <div className="px-4 py-3">
+          <dt className="text-xs text-muted">Despesas</dt>
+          <dd className="figure font-semibold text-expense">{formatBRL(expense)}</dd>
+        </div>
+      </dl>
       <TransactionsView
         transactions={transactions}
         accounts={accounts.map(({ id, name, kind }) => ({ id, name, kind }))}

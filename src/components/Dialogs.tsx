@@ -19,12 +19,12 @@ export function Sheet({ title, onClose, children }: { title: string; onClose: ()
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className="max-h-[92dvh] w-full max-w-lg overflow-y-auto rounded-t-2xl bg-surface p-4"
+        className="max-h-[92dvh] w-full max-w-lg overflow-y-auto rounded-t-2xl border-t border-border bg-surface p-4 sm:mb-6 sm:rounded-2xl sm:border"
         style={{ paddingBottom: "calc(1rem + env(safe-area-inset-bottom))" }}
         onClick={(e) => e.stopPropagation()}
       >
         <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-lg font-semibold">{title}</h2>
+          <h2 className="font-display text-xl font-semibold tracking-tight">{title}</h2>
           <button type="button" onClick={onClose} className="grid size-9 place-items-center rounded-full text-muted hover:bg-surface-2" aria-label="Fechar">
             <CloseIcon />
           </button>
@@ -54,7 +54,7 @@ export function ConfirmDialog({
   return (
     <div className="fixed inset-0 z-50 grid place-items-center bg-black/40 p-4" onClick={onCancel}>
       <div role="alertdialog" aria-modal="true" className="card w-full max-w-sm p-5" onClick={(e) => e.stopPropagation()}>
-        <h2 className="text-lg font-semibold">{title}</h2>
+        <h2 className="font-display text-xl font-semibold tracking-tight">{title}</h2>
         <p className="mt-2 text-sm text-muted">{message}</p>
         <div className="mt-5 grid grid-cols-2 gap-2">
           <button type="button" className="btn btn-secondary" onClick={onCancel}>

@@ -24,7 +24,7 @@ export default async function CategorizePage({
       </section>
 
       <section className="space-y-2">
-        <h2 className="px-1 text-sm font-semibold text-muted">Regras automáticas</h2>
+        <h2 className="section-title">Regras automáticas</h2>
         <RulesList rules={rules} />
       </section>
     </div>

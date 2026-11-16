@@ -1,35 +1,53 @@
 @import "tailwindcss";
 
+/*
+ * Direção "Papel-moeda": papel levemente esverdeado, tinta verde-escura,
+ * um único cartão-cédula (saldo) com guilhochê e detalhe dourado.
+ */
 :root {
-  --bg: #f5f6f8;
-  --surface: #ffffff;
-  --surface-2: #eef0f3;
-  --border: #e2e5ea;
-  --text: #15181d;
-  --muted: #667085;
-  --primary: #1d6b58;
+  --bg: #f1f3ee;
+  --surface: #fbfcf9;
+  --surface-2: #e6eae2;
+  --border: #d9ded4;
+  --text: #142824;
+  --muted: #5f6f69;
+  --primary: #0e6b5c;
   --primary-fg: #ffffff;
-  --income: #15803d;
-  --expense: #c62828;
-  --warn: #c98a04;
-  --danger: #d32f2f;
+  --income: #1e7a45;
+  --expense: #b4322a;
+  --warn: #b07a0c;
+  --danger: #b4322a;
+  /* cédula */
+  --note: #12392f;
+  --note-2: #0c2a23;
+  --note-fg: #eef3ea;
+  --note-muted: #a9bdb2;
+  --gold: #c99a2e;
+  --note-income: #9fe3b5;
+  --note-expense: #ffb4a8;
+  --note-rule: rgb(255 255 255 / 0.14);
   color-scheme: light;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #0e1013;
-    --surface: #171a1f;
-    --surface-2: #20242b;
-    --border: #2b3038;
-    --text: #eceef2;
-    --muted: #98a2b3;
-    --primary: #3cb894;
+    --bg: #0f1a17;
+    --surface: #16231f;
+    --surface-2: #1e2e29;
+    --border: #283a34;
+    --text: #e6eee9;
+    --muted: #93a69e;
+    --primary: #4fbfa4;
     --primary-fg: #08130f;
-    --income: #4ade80;
-    --expense: #f87171;
-    --warn: #facc15;
-    --danger: #f87171;
+    --income: #5fd08a;
+    --expense: #f08a7f;
+    --warn: #e8b84a;
+    --danger: #f08a7f;
+    --note: #1b3f35;
+    --note-2: #102b24;
+    --note-fg: #f1f5ee;
+    --note-muted: #a9c2b6;
+    --gold: #e0b955;
     color-scheme: dark;
   }
 }
@@ -47,7 +65,9 @@
   --color-expense: var(--expense);
   --color-warn: var(--warn);
   --color-danger: var(--danger);
-  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --color-gold: var(--gold);
+  --font-sans: var(--font-text), system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: var(--font-display-face), var(--font-text), system-ui, sans-serif;
 }
 
 html,
@@ -61,66 +81,178 @@ body {
   font-family: var(--font-sans);
 }
 
+:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
 /* Em @layer components para que as classes utilitárias (ex.: pl-10) possam sobrescrever. */
 @layer components {
-.tabular {
-  font-variant-numeric: tabular-nums;
-}
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
 
-.field {
-  width: 100%;
-  border-radius: 0.75rem;
-  border: 1px solid var(--border);
-  background: var(--surface);
-  padding: 0.7rem 0.85rem;
-  font-size: 1rem;
-  color: var(--text);
-  outline: none;
-}
+  /* Valores em R$ e títulos usam a face de display. */
+  .figure {
+    font-family: var(--font-display);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.01em;
+  }
 
-.field:focus {
-  border-color: var(--primary);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 20%, transparent);
-}
+  .section-title {
+    font-family: var(--font-display);
+    font-size: 1.0625rem;
+    font-weight: 600;
+    letter-spacing: -0.005em;
+    color: var(--text);
+    padding-inline: 0.25rem;
+  }
 
-.card {
-  border-radius: 1rem;
-  border: 1px solid var(--border);
-  background: var(--surface);
-}
+  .page-title {
+    font-family: var(--font-display);
+    font-size: 1.75rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+  }
 
-.btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  border-radius: 0.75rem;
-  padding: 0.7rem 1rem;
-  font-weight: 600;
-  font-size: 0.95rem;
-  transition: opacity 0.15s;
-}
+  .field {
+    width: 100%;
+    border-radius: 0.625rem;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    padding: 0.7rem 0.85rem;
+    font-size: 1rem;
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
 
-.btn:disabled {
-  opacity: 0.55;
-}
+  .field::placeholder {
+    color: color-mix(in srgb, var(--muted) 80%, transparent);
+  }
 
-.btn-primary {
-  background: var(--primary);
-  color: var(--primary-fg);
-}
+  .field:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 18%, transparent);
+  }
 
-.btn-secondary {
-  background: var(--surface-2);
-  color: var(--text);
-}
+  .card {
+    border-radius: 0.875rem;
+    border: 1px solid var(--border);
+    background: var(--surface);
+  }
 
-.btn-danger {
-  background: var(--danger);
-  color: #fff;
-}
+  /* O cartão-cédula: único elemento ousado da interface. */
+  .banknote {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    border-radius: 1.125rem;
+    color: var(--note-fg);
+    background:
+      radial-gradient(120% 90% at 100% 0%, color-mix(in srgb, var(--gold) 16%, transparent), transparent 55%),
+      linear-gradient(160deg, var(--note), var(--note-2, var(--note)));
+    background-color: var(--note);
+    border: 1px solid color-mix(in srgb, var(--gold) 35%, transparent);
+  }
 
-.pb-nav {
-  padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
-}
+  /* Guilhochê: anéis concêntricos finos, como no fundo das cédulas. */
+  .banknote::before {
+    content: "";
+    position: absolute;
+    inset: -40% -30% auto auto;
+    width: 26rem;
+    height: 26rem;
+    z-index: -1;
+    border-radius: 50%;
+    background: repeating-radial-gradient(
+      circle at center,
+      transparent 0 6px,
+      color-mix(in srgb, var(--gold) 28%, transparent) 6px 7px
+    );
+    mask-image: radial-gradient(circle at center, #000 30%, transparent 70%);
+    opacity: 0.55;
+  }
+
+  .banknote::after {
+    content: "";
+    position: absolute;
+    inset: 0.5rem;
+    z-index: -1;
+    border-radius: 0.75rem;
+    border: 1px dashed color-mix(in srgb, var(--gold) 30%, transparent);
+    pointer-events: none;
+  }
+
+  .banknote-muted {
+    color: var(--note-muted);
+  }
+
+  .note-income {
+    color: var(--note-income);
+  }
+
+  .note-expense {
+    color: var(--note-expense);
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 0.625rem;
+    padding: 0.7rem 1rem;
+    font-weight: 600;
+    font-size: 0.95rem;
+    transition: opacity 0.15s, background-color 0.15s;
+  }
+
+  .btn:disabled {
+    opacity: 0.55;
+  }
+
+  .btn-primary {
+    background: var(--primary);
+    color: var(--primary-fg);
+  }
+
+  .btn-primary:not(:disabled):hover {
+    background: color-mix(in srgb, var(--primary) 88%, var(--text));
+  }
+
+  .btn-secondary {
+    background: var(--surface-2);
+    color: var(--text);
+  }
+
+  .btn-secondary:not(:disabled):hover {
+    background: color-mix(in srgb, var(--surface-2) 85%, var(--text));
+  }
+
+  .btn-danger {
+    background: var(--danger);
+    color: #fff;
+  }
+
+  .meter {
+    height: 0.375rem;
+    overflow: hidden;
+    border-radius: 999px;
+    background: var(--surface-2);
+  }
+
+  .pb-nav {
+    padding-bottom: calc(6rem + env(safe-area-inset-bottom));
+  }
 }

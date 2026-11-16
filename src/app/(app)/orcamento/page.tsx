@@ -17,7 +17,7 @@ export default async function BudgetPage({ searchParams }: { searchParams: Promi
       {totalLimit > 0 && (
         <section className="card p-4">
           <p className="text-sm text-muted">Gasto nas categorias com limite</p>
-          <p className="tabular mt-1 text-xl font-semibold">
+          <p className="figure mt-1 text-2xl font-bold">
             {formatBRL(totalSpent)} <span className="text-base font-normal text-muted">de {formatBRL(totalLimit)}</span>
           </p>
           <p className={`tabular text-sm ${totalLimit - totalSpent < 0 ? "text-danger" : "text-muted"}`}>

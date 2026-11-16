@@ -9,15 +9,15 @@ export function MonthNav({ month, basePath }: { month: string; basePath: string 
     <div className="flex items-center justify-between">
       <Link
         href={href(shiftMonth(month, -1))}
-        className="grid size-10 place-items-center rounded-full text-muted hover:bg-surface-2"
+        className="grid size-10 place-items-center rounded-full border border-border text-muted hover:bg-surface-2 hover:text-text"
         aria-label="Mês anterior"
       >
         <ChevronLeftIcon />
       </Link>
-      <span className="text-base font-semibold">{monthLabel(month)}</span>
+      <span className="font-display text-lg font-semibold tracking-tight first-letter:uppercase">{monthLabel(month)}</span>
       <Link
         href={href(shiftMonth(month, 1))}
-        className="grid size-10 place-items-center rounded-full text-muted hover:bg-surface-2"
+        className="grid size-10 place-items-center rounded-full border border-border text-muted hover:bg-surface-2 hover:text-text"
         aria-label="Próximo mês"
       >
         <ChevronRightIcon />

@@ -31,7 +31,7 @@ function BudgetRow({ item }: { item: Item }) {
     <li className="space-y-2 p-4">
       <div className="flex items-center justify-between gap-3">
         <div className="min-w-0">
-          <p className="font-medium">{item.category}</p>
+          <p className="font-semibold">{item.category}</p>
           <p className="tabular text-xs text-muted">
             {formatBRL(item.spentCents)}
             {item.limitCents ? ` de ${formatBRL(item.limitCents)}` : " gastos, sem limite"}
@@ -49,7 +49,7 @@ function BudgetRow({ item }: { item: Item }) {
       </div>
       {item.limitCents > 0 && (
         <div className="flex items-center gap-3">
-          <div className="h-2 flex-1 overflow-hidden rounded-full bg-surface-2">
+          <div className="meter flex-1">
             <div className={`h-full rounded-full ${budgetColor(pct)}`} style={{ width: `${Math.min(pct, 100)}%` }} />
           </div>
           <span
