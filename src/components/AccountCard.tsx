@@ -1,4 +1,5 @@
 import { formatBRL } from "@/lib/money";
+import { Tilt } from "./Tilt";
 
 type Props = { name: string; kind: string; value: number };
 type Brand = "nubank" | "mercadopago" | null;
@@ -39,8 +40,8 @@ export function AccountCard({ name, kind, value }: Props) {
   const onCardTone = credit ? "" : value < 0 ? "text-[#ffc2b8]" : "text-[#b8f0c9]";
 
   return (
-    <div
-      className={`relative isolate flex aspect-[1.75] flex-col justify-between overflow-hidden rounded-2xl p-5 text-white ${
+    <Tilt
+      className={`isolate flex aspect-[1.75] flex-col justify-between overflow-hidden rounded-2xl p-5 text-white ${
         brand === "nubank"
           ? "bg-[#820ad1] shadow-[0_14px_30px_-14px_#820ad1]"
           : "bg-[linear-gradient(150deg,#3a3d46,#1d1f25_60%,#2a2c33)] shadow-[0_14px_30px_-14px_#000]"
@@ -74,6 +75,6 @@ export function AccountCard({ name, kind, value }: Props) {
         <p className={`figure text-[1.75rem] leading-tight font-semibold ${onCardTone}`}>{formatBRL(value)}</p>
         <p className="mt-0.5 truncate text-sm text-white/80">{name}</p>
       </div>
-    </div>
+    </Tilt>
   );
 }

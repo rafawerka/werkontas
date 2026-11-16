@@ -1,4 +1,5 @@
 import { AccountCard } from "@/components/AccountCard";
+import { Tilt } from "@/components/Tilt";
 import { MonthNav } from "@/components/MonthNav";
 import { NewTransaction } from "@/components/TransactionsView";
 import { parseMonth } from "@/lib/dates";
@@ -14,24 +15,26 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
     <div className="space-y-6">
       <MonthNav month={month} basePath="/" />
 
-      <section className="banknote px-5 pt-5 pb-6" aria-label="Saldo do mês">
-        <p className="text-sm font-medium banknote-muted">Saldo do mês</p>
-        <p
-          className={`figure mt-3 text-[2.6rem] leading-none font-bold ${data.balance < 0 ? "note-expense" : ""}`}
-        >
-          {formatBRL(data.balance)}
-        </p>
-        <dl className="mt-6 grid grid-cols-2 gap-4 border-t border-[var(--note-rule)] pt-4">
-          <div>
-            <dt className="text-xs banknote-muted">Receitas</dt>
-            <dd className="figure mt-0.5 text-lg font-semibold note-income">{formatBRL(data.income)}</dd>
-          </div>
-          <div>
-            <dt className="text-xs banknote-muted">Despesas</dt>
-            <dd className="figure mt-0.5 text-lg font-semibold note-expense">{formatBRL(data.expense)}</dd>
-          </div>
-        </dl>
-      </section>
+      <Tilt className="rounded-[1.125rem]">
+        <section className="banknote px-5 pt-5 pb-6" aria-label="Saldo do mês">
+          <p className="text-sm font-medium banknote-muted">Saldo do mês</p>
+          <p
+            className={`figure mt-3 text-[2.6rem] leading-none font-bold ${data.balance < 0 ? "note-expense" : ""}`}
+          >
+            {formatBRL(data.balance)}
+          </p>
+          <dl className="mt-6 grid grid-cols-2 gap-4 border-t border-[var(--note-rule)] pt-4">
+            <div>
+              <dt className="text-xs banknote-muted">Receitas</dt>
+              <dd className="figure mt-0.5 text-lg font-semibold note-income">{formatBRL(data.income)}</dd>
+            </div>
+            <div>
+              <dt className="text-xs banknote-muted">Despesas</dt>
+              <dd className="figure mt-0.5 text-lg font-semibold note-expense">{formatBRL(data.expense)}</dd>
+            </div>
+          </dl>
+        </section>
+      </Tilt>
 
       <section className="space-y-2.5">
         <h2 className="section-title">Contas</h2>
