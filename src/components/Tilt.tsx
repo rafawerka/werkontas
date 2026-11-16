@@ -6,7 +6,8 @@ const MAX_DEG = 9;
 
 /**
  * Relevo 3D: o cartão inclina seguindo o mouse, com um reflexo de luz.
- * Só com mouse (sem efeito no toque) e desligado com "reduzir movimento".
+ * Só com mouse (sem efeito no toque). Fica ativo mesmo com "reduzir movimento",
+ * por escolha pessoal.
  */
 export function Tilt({
   className = "",
@@ -17,10 +18,7 @@ export function Tilt({
   const frame = useRef(0);
 
   function enabled() {
-    return (
-      window.matchMedia("(hover: hover) and (pointer: fine)").matches &&
-      !window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    );
+    return window.matchMedia("(hover: hover) and (pointer: fine)").matches;
   }
 
   function onPointerMove(e: React.PointerEvent<HTMLDivElement>) {
