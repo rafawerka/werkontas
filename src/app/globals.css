@@ -1,55 +1,81 @@
 @import "tailwindcss";
 
 /*
- * Direção "Papel-moeda": papel levemente esverdeado, tinta verde-escura,
- * um único cartão-cédula (saldo) com guilhochê e detalhe dourado.
+ * App branco com detalhes em azul-escuro. O cartão de saldo é azul-marinho
+ * com guilhochê; o nome no topo usa uma fonte pixelada.
+ * Tema: segue o sistema, a não ser que data-theme="light|dark" esteja no <html>.
  */
 :root {
-  --bg: #f1f3ee;
-  --surface: #fbfcf9;
-  --surface-2: #e6eae2;
-  --border: #d9ded4;
-  --text: #142824;
-  --muted: #5f6f69;
-  --primary: #0e6b5c;
+  --bg: #ffffff;
+  --surface: #ffffff;
+  --surface-2: #f0f3f9;
+  --border: #e1e6ef;
+  --text: #0e1a33;
+  --muted: #5e6a82;
+  --primary: #13265c;
   --primary-fg: #ffffff;
   --income: #1e7a45;
   --expense: #b4322a;
   --warn: #b07a0c;
   --danger: #b4322a;
-  /* cédula */
-  --note: #12392f;
-  --note-2: #0c2a23;
-  --note-fg: #eef3ea;
-  --note-muted: #a9bdb2;
-  --gold: #c99a2e;
+  /* cartão de saldo */
+  --note: #13265c;
+  --note-2: #0b1840;
+  --note-fg: #f2f5fc;
+  --note-muted: #aebbdc;
+  --gold: #8fb0ff;
   --note-income: #9fe3b5;
   --note-expense: #ffb4a8;
   --note-rule: rgb(255 255 255 / 0.14);
+  /* nome pixelado do topo */
+  --brand: #13265c;
   color-scheme: light;
 }
 
 @media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #0f1a17;
-    --surface: #16231f;
-    --surface-2: #1e2e29;
-    --border: #283a34;
-    --text: #e6eee9;
-    --muted: #93a69e;
-    --primary: #4fbfa4;
-    --primary-fg: #08130f;
+  :root:not([data-theme="light"]) {
+    --bg: #0a0f1c;
+    --surface: #111829;
+    --surface-2: #1a2337;
+    --border: #243049;
+    --text: #e7ecf6;
+    --muted: #8e9bb4;
+    --primary: #8fb0ff;
+    --primary-fg: #0a1330;
     --income: #5fd08a;
     --expense: #f08a7f;
     --warn: #e8b84a;
     --danger: #f08a7f;
-    --note: #1b3f35;
-    --note-2: #102b24;
-    --note-fg: #f1f5ee;
-    --note-muted: #a9c2b6;
-    --gold: #e0b955;
+    --note: #16285a;
+    --note-2: #0d1a3d;
+    --note-fg: #f2f5fc;
+    --note-muted: #aebbdc;
+    --gold: #9db9ff;
+    --brand: #c9d7ff;
     color-scheme: dark;
   }
+}
+
+:root[data-theme="dark"] {
+    --bg: #0a0f1c;
+    --surface: #111829;
+    --surface-2: #1a2337;
+    --border: #243049;
+    --text: #e7ecf6;
+    --muted: #8e9bb4;
+    --primary: #8fb0ff;
+    --primary-fg: #0a1330;
+    --income: #5fd08a;
+    --expense: #f08a7f;
+    --warn: #e8b84a;
+    --danger: #f08a7f;
+    --note: #16285a;
+    --note-2: #0d1a3d;
+    --note-fg: #f2f5fc;
+    --note-muted: #aebbdc;
+    --gold: #9db9ff;
+    --brand: #c9d7ff;
+    color-scheme: dark;
 }
 
 @theme inline {
@@ -66,8 +92,10 @@
   --color-warn: var(--warn);
   --color-danger: var(--danger);
   --color-gold: var(--gold);
+  --color-brand: var(--brand);
   --font-sans: var(--font-text), system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-display: var(--font-display-face), var(--font-text), system-ui, sans-serif;
+  --font-pixel: var(--font-pixel-face), monospace;
 }
 
 html,

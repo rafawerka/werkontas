@@ -1,16 +1,23 @@
 "use client";
 
 import { useActionState } from "react";
+import { Wordmark } from "@/components/AppHeader";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { login, type ActionState } from "../actions";
 
 export default function LoginPage() {
   const [state, action, pending] = useActionState<ActionState, FormData>(login, null);
   return (
-    <main className="grid min-h-dvh place-items-center p-4">
+    <main className="relative grid min-h-dvh place-items-center p-4">
+      <div className="absolute top-4 right-4" style={{ marginTop: "env(safe-area-inset-top)" }}>
+        <ThemeToggle />
+      </div>
       <form action={action} className="w-full max-w-sm space-y-4">
-        <div className="banknote px-6 pt-10 pb-7">
-          <h1 className="font-display text-4xl font-bold tracking-tight">werkontas</h1>
-          <p className="mt-2 text-sm banknote-muted">Suas contas, seu dinheiro, num lugar só.</p>
+        <div className="pb-6">
+          <h1>
+            <Wordmark className="text-[2.6rem]" />
+          </h1>
+          <p className="mt-3 text-sm text-muted">Suas contas, seu dinheiro, num lugar só.</p>
         </div>
         <label htmlFor="password" className="block px-1 pt-2 text-sm font-medium">
           Digite sua senha para entrar

@@ -15,10 +15,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
       <MonthNav month={month} basePath="/" />
 
       <section className="banknote px-5 pt-5 pb-6" aria-label="Saldo do mês">
-        <div className="flex items-baseline justify-between gap-3">
-          <p className="text-sm font-medium banknote-muted">Saldo do mês</p>
-          <p className="font-display text-sm font-semibold text-gold">werkontas</p>
-        </div>
+        <p className="text-sm font-medium banknote-muted">Saldo do mês</p>
         <p
           className={`figure mt-3 text-[2.6rem] leading-none font-bold ${data.balance < 0 ? "note-expense" : ""}`}
         >

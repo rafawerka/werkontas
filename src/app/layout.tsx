@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
-import { Red_Hat_Display, Red_Hat_Text } from "next/font/google";
+import { Red_Hat_Display, Red_Hat_Text, Silkscreen } from "next/font/google";
+import Script from "next/script";
 import { ServiceWorker } from "@/components/ServiceWorker";
 import "./globals.css";
 
@@ -17,6 +18,16 @@ const text = Red_Hat_Text({
   display: "swap",
 });
 
+const pixel = Silkscreen({
+  subsets: ["latin"],
+  weight: ["700"],
+  variable: "--font-pixel-face",
+  display: "swap",
+});
+
+/** Aplica o tema escolhido antes da pintura, para não piscar. */
+const themeScript = `try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}`;
+
 export const metadata: Metadata = {
   title: "werkontas",
   description: "Controle financeiro pessoal",
@@ -29,15 +40,18 @@ export const viewport: Viewport = {
   initialScale: 1,
   viewportFit: "cover",
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f1f3ee" },
-    { media: "(prefers-color-scheme: dark)", color: "#0f1a17" },
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#0a0f1c" },
   ],
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="pt-BR" className={`${display.variable} ${text.variable}`}>
+    <html lang="pt-BR" className={`${display.variable} ${text.variable} ${pixel.variable}`} suppressHydrationWarning>
       <body className="min-h-dvh antialiased">
+        <Script id="theme" strategy="beforeInteractive">
+          {themeScript}
+        </Script>
         {children}
         <ServiceWorker />
       </body>
