@@ -1,0 +1,124 @@
+"use client";
+
+import { useCallback, useState, useTransition } from "react";
+import { deleteTransaction } from "@/app/actions";
+import { dayLabel } from "@/lib/dates";
+import { formatBRL } from "@/lib/money";
+import type { AccountOption, TransactionRow } from "@/lib/queries";
+import { ConfirmDialog } from "./Dialogs";
+import { PlusIcon, TrashIcon } from "./Icons";
+import { TransactionForm, type EditableTransaction } from "./TransactionForm";
+
+export function AddButton({ onClick }: { onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label="Novo lançamento"
+      className="fixed right-4 z-20 grid size-14 place-items-center rounded-full bg-primary text-primary-fg shadow-lg"
+      style={{ bottom: "calc(5rem + env(safe-area-inset-bottom))" }}
+    >
+      <PlusIcon className="size-7" />
+    </button>
+  );
+}
+
+/** Botão "+" com o formulário de novo lançamento (usado no Início). */
+export function NewTransaction({ accounts }: { accounts: AccountOption[] }) {
+  const [open, setOpen] = useState(false);
+  const close = useCallback(() => setOpen(false), []);
+  return (
+    <>
+      <AddButton onClick={() => setOpen(true)} />
+      {open && <TransactionForm accounts={accounts} onClose={close} />}
+    </>
+  );
+}
+
+export function TransactionsView({ transactions, accounts }: { transactions: TransactionRow[]; accounts: AccountOption[] }) {
+  const [editing, setEditing] = useState<EditableTransaction | "new" | null>(null);
+  const [deleting, setDeleting] = useState<TransactionRow | null>(null);
+  const [pending, startTransition] = useTransition();
+  const close = useCallback(() => setEditing(null), []);
+
+  const groups = new Map<string, TransactionRow[]>();
+  for (const t of transactions) groups.set(t.date, [...(groups.get(t.date) ?? []), t]);
+
+  function confirmDelete() {
+    if (!deleting) return;
+    startTransition(async () => {
+      await deleteTransaction(deleting.id);
+      setDeleting(null);
+      setEditing(null);
+    });
+  }
+
+  return (
+    <>
+      {transactions.length === 0 ? (
+        <p className="py-16 text-center text-sm text-muted">Nenhum lançamento neste mês.</p>
+      ) : (
+        <div className="space-y-5">
+          {[...groups.entries()].map(([date, items]) => (
+            <section key={date}>
+              <h3 className="mb-2 px-1 text-xs font-semibold tracking-wide text-muted uppercase">{dayLabel(date)}</h3>
+              <ul className="card divide-y divide-border">
+                {items.map((t) => (
+                  <li key={t.id} className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setEditing(t)}
+                      className="flex min-w-0 flex-1 items-center justify-between gap-3 py-3 pl-4 text-left"
+                    >
+                      <span className="min-w-0">
+                        <span className="block truncate font-medium">{t.description}</span>
+                        <span className="block truncate text-xs text-muted">
+                          {t.category} · {t.accountName}
+                        </span>
+                      </span>
+                      <span className={`tabular shrink-0 font-semibold ${t.kind === "receita" ? "text-income" : "text-expense"}`}>
+                        {t.kind === "receita" ? "+" : "-"} {formatBRL(t.amountCents)}
+                      </span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setDeleting(t)}
+                      aria-label={`Excluir ${t.description}`}
+                      className="grid size-10 shrink-0 place-items-center text-muted hover:text-danger"
+                    >
+                      <TrashIcon className="size-[18px]" />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))}
+        </div>
+      )}
+
+      <AddButton onClick={() => setEditing("new")} />
+
+      {editing && (
+        <TransactionForm
+          key={editing === "new" ? "new" : editing.id}
+          accounts={accounts}
+          transaction={editing === "new" ? undefined : editing}
+          onClose={close}
+          onDelete={
+            editing === "new" ? undefined : () => setDeleting(transactions.find((t) => t.id === editing.id) ?? null)
+          }
+        />
+      )}
+
+      {deleting && (
+        <ConfirmDialog
+          title="Excluir lançamento?"
+          message={`"${deleting.description}" de ${formatBRL(deleting.amountCents)} será excluído. Essa ação não pode ser desfeita.`}
+          pending={pending}
+          onConfirm={confirmDelete}
+          onCancel={() => setDeleting(null)}
+        />
+      )}
+    </>
+  );
+}
