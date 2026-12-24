@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Red_Hat_Display, Red_Hat_Text, Silkscreen } from "next/font/google";
+import { Red_Hat_Display, Press_Start_2P, Red_Hat_Text } from "next/font/google";
 import Script from "next/script";
 import { ServiceWorker } from "@/components/ServiceWorker";
 import "./globals.css";
@@ -18,9 +18,9 @@ const text = Red_Hat_Text({
   display: "swap",
 });
 
-const pixel = Silkscreen({
+const pixel = Press_Start_2P({
   subsets: ["latin"],
-  weight: ["700"],
+  weight: "400",
   variable: "--font-pixel-face",
   display: "swap",
 });

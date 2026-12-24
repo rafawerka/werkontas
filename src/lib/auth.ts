@@ -1,7 +1,7 @@
 // Usa apenas Web Crypto para funcionar tanto no proxy quanto no servidor.
 
 export const SESSION_COOKIE = "mf_session";
-export const SESSION_MAX_AGE = 60 * 60 * 24 * 30; // 30 dias
+export const SESSION_MAX_AGE = 60 * 60 * 24 * 365; // 1 ano: a senha é pedida uma vez por ano em cada aparelho
 
 const encoder = new TextEncoder();
 

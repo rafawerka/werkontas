@@ -15,7 +15,7 @@ export default function LoginPage() {
       <form action={action} className="w-full max-w-sm space-y-4">
         <div className="pb-6">
           <h1>
-            <Wordmark className="text-[2.6rem]" />
+            <Wordmark className="text-[2rem]" />
           </h1>
           <p className="mt-3 text-sm text-muted">Suas contas, seu dinheiro, num lugar só.</p>
         </div>
