@@ -1,7 +1,13 @@
 import { formatBRL } from "@/lib/money";
 import { Tilt } from "./Tilt";
 
-type Props = { name: string; kind: string; value: number };
+type Props = {
+  name: string;
+  kind: string;
+  value: number;
+  /** Troca o texto padrão que explica o valor. */
+  label?: string;
+};
 type Brand = "nubank" | "mercadopago" | null;
 
 /** Reconhece o banco pelo nome da conta, só para escolher o visual do cartão. */
@@ -21,9 +27,9 @@ function Chip() {
   );
 }
 
-export function AccountCard({ name, kind, value }: Props) {
+export function AccountCard({ name, kind, value, label: customLabel }: Props) {
   const credit = kind === "credito";
-  const label = credit ? "Fatura do mês" : "Entradas menos saídas";
+  const label = customLabel ?? (credit ? "Gastos do mês" : "Entradas menos saídas");
   const brand = brandOf(name);
   const valueTone = credit ? "" : value < 0 ? "text-expense" : "text-income";
 

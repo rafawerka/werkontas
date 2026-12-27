@@ -30,7 +30,7 @@ const themeScript = `try{var t=localStorage.getItem("theme");if(t==="light"||t==
 
 export const metadata: Metadata = {
   title: "werkontas",
-  description: "Controle financeiro pessoal",
+  description: "Dinheiro, tarefas e rotina num lugar só",
   applicationName: "werkontas",
   appleWebApp: { capable: true, title: "werkontas", statusBarStyle: "default" },
 };

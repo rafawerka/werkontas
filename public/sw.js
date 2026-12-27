@@ -19,3 +19,29 @@ self.addEventListener("fetch", (event) => {
   if (event.request.mode !== "navigate") return;
   event.respondWith(fetch(event.request).catch(() => caches.match("/offline.html")));
 });
+
+self.addEventListener("push", (event) => {
+  const data = event.data ? event.data.json() : {};
+  event.waitUntil(
+    self.registration.showNotification(data.title || "werkontas", {
+      body: data.body || "",
+      icon: "/pwa-icon/192",
+      badge: "/pwa-icon/192",
+      tag: "aviso-diario",
+      data: { url: data.url || "/" },
+    }),
+  );
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const url = new URL(event.notification.data.url, self.location.origin).href;
+  event.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(async (windows) => {
+      const open = windows[0];
+      if (!open) return self.clients.openWindow(url);
+      await open.focus();
+      return open.navigate(url).catch(() => self.clients.openWindow(url));
+    }),
+  );
+});

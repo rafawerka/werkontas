@@ -42,6 +42,7 @@ export function ConfirmDialog({
   pending,
   onConfirm,
   onCancel,
+  children,
 }: {
   title: string;
   message: string;
@@ -49,6 +50,7 @@ export function ConfirmDialog({
   pending?: boolean;
   onConfirm: () => void;
   onCancel: () => void;
+  children?: React.ReactNode;
 }) {
   useEscape(onCancel);
   return (
@@ -56,6 +58,7 @@ export function ConfirmDialog({
       <div role="alertdialog" aria-modal="true" className="card w-full max-w-sm p-5" onClick={(e) => e.stopPropagation()}>
         <h2 className="font-display text-xl font-semibold tracking-tight">{title}</h2>
         <p className="mt-2 text-sm text-muted">{message}</p>
+        {children}
         <div className="mt-5 grid grid-cols-2 gap-2">
           <button type="button" className="btn btn-secondary" onClick={onCancel}>
             Cancelar

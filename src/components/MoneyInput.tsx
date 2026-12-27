@@ -7,9 +7,11 @@ type Props = Omit<React.InputHTMLAttributes<HTMLInputElement>, "value" | "onChan
   defaultValue?: string;
   /** Chamado ao sair do campo, já com o valor completado (ex.: "323,00"). */
   onCommit?: (value: string) => void;
+  /** Chamado a cada tecla. */
+  onValueChange?: (value: string) => void;
 };
 
-export function MoneyInput({ defaultValue = "", onCommit, className = "", ...props }: Props) {
+export function MoneyInput({ defaultValue = "", onCommit, onValueChange, className = "", ...props }: Props) {
   const [value, setValue] = useState(defaultValue);
   return (
     <div className="relative">
@@ -20,7 +22,11 @@ export function MoneyInput({ defaultValue = "", onCommit, className = "", ...pro
         inputMode="decimal"
         autoComplete="off"
         value={value}
-        onChange={(e) => setValue(e.target.value.replace(/[^\d.,]/g, ""))}
+        onChange={(e) => {
+          const next = e.target.value.replace(/[^\d.,]/g, "");
+          setValue(next);
+          onValueChange?.(next);
+        }}
         onBlur={() => {
           const normalized = normalizeAmountInput(value);
           setValue(normalized);

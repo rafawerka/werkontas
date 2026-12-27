@@ -50,9 +50,15 @@ export function PluggyPanel({ configured, items }: { configured: boolean; items:
 
   if (!configured) {
     return (
-      <p className="card p-4 text-sm text-muted">
-        Integração desativada. Defina PLUGGY_CLIENT_ID e PLUGGY_CLIENT_SECRET nas variáveis de ambiente do servidor.
-      </p>
+      <div className="card space-y-2 p-4 text-sm text-muted">
+        <p>Falta ligar o app à sua conta da Pluggy, o serviço gratuito que lê seus bancos pelo Open Finance.</p>
+        <ol className="list-decimal space-y-1 pl-5">
+          <li>Em meu.pluggy.ai, crie sua conta e autorize o Nubank e o Mercado Pago.</li>
+          <li>Abra Acesso à API, ative e escolha as duas conexões.</li>
+          <li>Copie o Client ID e o Client Secret para PLUGGY_CLIENT_ID e PLUGGY_CLIENT_SECRET no servidor.</li>
+          <li>Reinicie o app e cole aqui o itemId de cada banco.</li>
+        </ol>
+      </div>
     );
   }
 
@@ -134,8 +140,8 @@ export function PluggyPanel({ configured, items }: { configured: boolean; items:
         </button>
       </div>
 
-      <details className="card p-4 text-sm">
-        <summary className="cursor-pointer font-medium">Conectar pelo itemId do painel da Pluggy</summary>
+      <details open={items.length < 2} className="card p-4 text-sm">
+        <summary className="cursor-pointer font-medium">Conectar pelo itemId do Meu Pluggy</summary>
         <form
           className="mt-3 space-y-2"
           onSubmit={(e) => {
@@ -145,8 +151,7 @@ export function PluggyPanel({ configured, items }: { configured: boolean; items:
           }}
         >
           <p className="text-xs text-muted">
-            Use se o botão acima não abrir. Em dashboard.pluggy.ai, abra sua aplicação, vá em Demo, conecte o
-            MeuPluggy e copie o itemId de cada banco em Connected Items.
+            Em meu.pluggy.ai, abra Acesso à API e copie o itemId de cada banco. Adicione um de cada vez.
           </p>
           <div className="flex gap-2">
             <input name="itemId" placeholder="itemId" autoComplete="off" className="field font-mono text-sm" />

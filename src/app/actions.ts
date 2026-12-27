@@ -9,7 +9,8 @@ import { getDb, schema } from "@/lib/db";
 import { checkPassword, createSessionToken, SESSION_COOKIE, SESSION_MAX_AGE } from "@/lib/auth";
 import { requireSession } from "@/lib/session";
 import { formatBRL, parseAmount } from "@/lib/money";
-import { EXPENSE_CATEGORIES, isValidCategory } from "@/lib/categories";
+import { getCategories, isKnownCategory } from "@/lib/category-store";
+import { addMonths, splitInstallments } from "@/lib/schedule";
 import { isValidISODate, todayISO } from "@/lib/dates";
 import { counterpartyFromDescription } from "@/lib/counterparty";
 import { parseQuickEntry } from "@/lib/quick-entry";
@@ -18,7 +19,7 @@ import { createConnectToken, getItem, getMeuPluggyConnectorId, isPluggyConfigure
 import { syncAllItems, syncItem } from "@/lib/pluggy/sync";
 import { importKeys, mapImportedRow } from "@/lib/import/map";
 
-const { accounts, transactions, budgets, pluggyItems } = schema;
+const { accounts, transactions, budgets, pluggyItems, recurringMonths } = schema;
 
 export type ActionState = { ok: boolean; message?: string } | null;
 
@@ -77,8 +78,8 @@ const transactionSchema = z
     category: z.string(),
     accountId: z.coerce.number().int().positive(),
     date: z.string().refine(isValidISODate, "Data inválida."),
-  })
-  .refine((d) => isValidCategory(d.kind, d.category), { message: "Categoria inválida.", path: ["category"] });
+    installments: z.coerce.number().int().min(1).max(48).default(1),
+  });
 
 export async function saveTransaction(_prev: ActionState, formData: FormData): Promise<ActionState> {
   await requireSession();
@@ -86,7 +87,8 @@ export async function saveTransaction(_prev: ActionState, formData: FormData): P
   const parsed = transactionSchema.safeParse({ ...raw, id: raw.id || undefined });
   if (!parsed.success) return { ok: false, message: parsed.error.issues[0].message };
 
-  const { id, amount, ...data } = parsed.data;
+  const { id, amount, installments, ...data } = parsed.data;
+  if (!(await isKnownCategory(data.kind, data.category))) return { ok: false, message: "Categoria inválida." };
   const remember = formData.get("remember") === "on";
   const db = await getDb();
   const [acc] = await db.select({ id: accounts.id }).from(accounts).where(eq(accounts.id, data.accountId));
@@ -109,9 +111,22 @@ export async function saveTransaction(_prev: ActionState, formData: FormData): P
       .set({ ...values, counterparty: party.key, counterpartyLabel: party.label })
       .where(eq(transactions.id, id));
   } else {
-    await db
-      .insert(transactions)
-      .values({ ...values, source: "manual", counterparty: party.key, counterpartyLabel: party.label });
+    const count = data.kind === "despesa" ? installments : 1;
+    if (amount < count) return { ok: false, message: "Valor muito baixo para tantas parcelas." };
+    const group = count > 1 ? crypto.randomUUID() : null;
+    await db.insert(transactions).values(
+      splitInstallments(amount, count).map((amountCents, i) => ({
+        ...data,
+        amountCents,
+        date: addMonths(data.date, i),
+        source: "manual",
+        counterparty: party.key,
+        counterpartyLabel: party.label,
+        installmentGroup: group,
+        installmentNumber: group ? i + 1 : null,
+        installmentTotal: group ? count : null,
+      })),
+    );
   }
   if (remember) {
     await categorizeCounterparty({
@@ -168,13 +183,15 @@ const categorizeSchema = z
     kind: z.enum(["despesa", "receita"]),
     category: z.string(),
     remember: z.boolean(),
-  })
-  .refine((d) => isValidCategory(d.kind, d.category), { message: "Categoria inválida." });
+  });
 
 export async function setCounterpartyCategory(input: z.input<typeof categorizeSchema>): Promise<ActionState> {
   await requireSession();
   const parsed = categorizeSchema.safeParse(input);
   if (!parsed.success) return { ok: false, message: parsed.error.issues[0].message };
+  if (!(await isKnownCategory(parsed.data.kind, parsed.data.category))) {
+    return { ok: false, message: "Categoria inválida." };
+  }
   const count = await categorizeCounterparty(parsed.data);
   refresh();
   return {
@@ -192,12 +209,21 @@ export async function removeCategoryRule(id: number): Promise<ActionState> {
   return { ok: true };
 }
 
-export async function deleteTransaction(id: number): Promise<ActionState> {
+/** Com `allInstallments`, apaga também as outras parcelas da mesma compra. */
+export async function deleteTransaction(id: number, allInstallments = false): Promise<ActionState> {
   await requireSession();
   const parsed = z.number().int().positive().safeParse(id);
   if (!parsed.success) return { ok: false, message: "Lançamento inválido." };
   const db = await getDb();
-  await db.delete(transactions).where(eq(transactions.id, parsed.data));
+  // Se era uma conta fixa, ela volta a ficar pendente (e não é lançada de novo sozinha).
+  await db.update(recurringMonths).set({ paid: false }).where(eq(recurringMonths.transactionId, parsed.data));
+  const [deleted] = await db
+    .delete(transactions)
+    .where(eq(transactions.id, parsed.data))
+    .returning({ group: transactions.installmentGroup });
+  if (allInstallments === true && deleted?.group) {
+    await db.delete(transactions).where(eq(transactions.installmentGroup, deleted.group));
+  }
   refresh();
   return { ok: true };
 }
@@ -206,7 +232,7 @@ export async function deleteTransaction(id: number): Promise<ActionState> {
 
 export async function saveBudget(category: string, amount: string): Promise<ActionState> {
   await requireSession();
-  if (!(EXPENSE_CATEGORIES as readonly string[]).includes(category)) {
+  if (!(await getCategories()).despesa.includes(category)) {
     return { ok: false, message: "Categoria inválida." };
   }
   const cents = amount.trim() === "" ? 0 : parseAmount(amount);

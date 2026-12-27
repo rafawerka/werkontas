@@ -29,6 +29,9 @@
   --note-rule: rgb(255 255 255 / 0.14);
   /* nome pixelado do topo */
   --brand: #13265c;
+  /* gráficos (validadas para daltonismo e contraste) */
+  --chart-income: #2a78d6;
+  --chart-expense: #eb6834;
   color-scheme: light;
 }
 
@@ -52,6 +55,8 @@
     --note-muted: #aebbdc;
     --gold: #9db9ff;
     --brand: #c9d7ff;
+    --chart-income: #3987e5;
+    --chart-expense: #d95926;
     color-scheme: dark;
   }
 }
@@ -75,6 +80,8 @@
     --note-muted: #aebbdc;
     --gold: #9db9ff;
     --brand: #c9d7ff;
+    --chart-income: #3987e5;
+    --chart-expense: #d95926;
     color-scheme: dark;
 }
 
@@ -331,6 +338,14 @@ body {
     .tilt-glare {
       transition-duration: 0.4s !important;
     }
+  }
+
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
   }
 
   .pb-nav {

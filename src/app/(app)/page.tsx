@@ -1,79 +1,104 @@
-import { AccountCard } from "@/components/AccountCard";
-import { Tilt } from "@/components/Tilt";
-import { MonthNav } from "@/components/MonthNav";
-import { NewTransaction } from "@/components/TransactionsView";
-import { parseMonth } from "@/lib/dates";
-import { formatBRL } from "@/lib/money";
+import Link from "next/link";
+import { EventList } from "@/components/Agenda";
+import { BillRow } from "@/components/Bills";
+import { CardSummary } from "@/components/CardBills";
+import { DailyAllowance } from "@/components/DailyAllowance";
+import { TodayHabits } from "@/components/Habits";
+import { QuickCapture } from "@/components/QuickCapture";
+import { TaskList } from "@/components/Tasks";
+import { getCards } from "@/lib/card-queries";
+import { currentMonth, dayLabel, shiftMonth, todayISO } from "@/lib/dates";
+import { getEventsBetween, getHabits, getOpenTasks } from "@/lib/life-queries";
 import { getMonthOverview } from "@/lib/queries";
+import { getBills } from "@/lib/recurring";
+import { addDays } from "@/lib/schedule";
 
-export default async function HomePage({ searchParams }: { searchParams: Promise<{ mes?: string }> }) {
-  const month = parseMonth((await searchParams).mes);
-  const data = await getMonthOverview(month);
-  const maxCategory = data.categories[0]?.total ?? 0;
+function Section({ title, href, link, children }: { title: string; href: string; link: string; children: React.ReactNode }) {
+  return (
+    <section className="space-y-2.5">
+      <div className="flex items-baseline justify-between gap-3 pr-1">
+        <h2 className="section-title">{title}</h2>
+        <Link href={href} className="text-sm font-medium text-primary hover:underline">
+          {link}
+        </Link>
+      </div>
+      {children}
+    </section>
+  );
+}
+
+export default async function TodayPage() {
+  const today = todayISO();
+  const month = currentMonth();
+  const next = shiftMonth(month, 1);
+  const [events, tasks, habits, money, bills, nextBills, cards] = await Promise.all([
+    getEventsBetween(today, addDays(today, 1)),
+    getOpenTasks(),
+    getHabits(),
+    getMonthOverview(month),
+    getBills(month),
+    getBills(next),
+    getCards(),
+  ]);
+  const dueTasks = tasks.filter((t) => t.dueDate && t.dueDate <= today);
+  const todayHabits = habits.filter((h) => h.today);
+  const limit = addDays(today, 7);
+  const soon = [...bills.map((b) => ({ b, m: month })), ...nextBills.map((b) => ({ b, m: next }))].filter(
+    ({ b }) => !b.paid && b.dueDate <= limit,
+  );
 
   return (
     <div className="space-y-6">
-      <MonthNav month={month} basePath="/" />
+      <h1 className="page-title px-1">{dayLabel(today)}</h1>
+      <QuickCapture today={today} />
 
-      <Tilt className="rounded-[1.125rem]">
-        <section className="banknote px-5 pt-5 pb-6" aria-label="Saldo do mês">
-          <p className="text-sm font-medium banknote-muted">Saldo do mês</p>
-          <p
-            className={`figure mt-3 text-[2.6rem] leading-none font-bold ${data.balance < 0 ? "note-expense" : ""}`}
-          >
-            {formatBRL(data.balance)}
-          </p>
-          <dl className="mt-6 grid grid-cols-2 gap-4 border-t border-[var(--note-rule)] pt-4">
-            <div>
-              <dt className="text-xs banknote-muted">Receitas</dt>
-              <dd className="figure mt-0.5 text-lg font-semibold note-income">{formatBRL(data.income)}</dd>
-            </div>
-            <div>
-              <dt className="text-xs banknote-muted">Despesas</dt>
-              <dd className="figure mt-0.5 text-lg font-semibold note-expense">{formatBRL(data.expense)}</dd>
-            </div>
-          </dl>
-        </section>
-      </Tilt>
+      {events.length > 0 && (
+        <Section title="Compromissos" href="/agenda" link="Ver agenda">
+          <EventList events={events} day={today} />
+        </Section>
+      )}
 
-      <section className="space-y-2.5">
-        <h2 className="section-title">Contas</h2>
-        <ul className="grid gap-3 sm:grid-cols-2">
-          {data.accounts.map((a) => (
-            <li key={a.id}>
-              <AccountCard name={a.name} kind={a.kind} value={a.value} />
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <section className="space-y-2.5">
-        <h2 className="section-title">Gastos por categoria</h2>
-        {data.categories.length === 0 ? (
-          <p className="card p-4 text-sm text-muted">Nenhuma despesa neste mês.</p>
+      <Section title="Para fazer" href="/tarefas" link="Todas as tarefas">
+        {dueTasks.length > 0 ? (
+          <TaskList tasks={dueTasks} today={today} />
         ) : (
-          <ul className="card space-y-4 p-4">
-            {data.categories.map((c) => (
-              <li key={c.category}>
-                <div className="mb-1.5 flex items-baseline justify-between gap-2 text-sm">
-                  <span className="font-medium">{c.category}</span>
-                  <span className="tabular">
-                    {formatBRL(c.total)}
-                    <span className="ml-2 inline-block w-9 text-right text-xs text-muted">
-                      {Math.round((c.total / data.expense) * 100)}%
-                    </span>
-                  </span>
-                </div>
-                <div className="meter">
-                  <div className="h-full rounded-full bg-primary" style={{ width: `${(c.total / maxCategory) * 100}%` }} />
-                </div>
-              </li>
+          <p className="card p-4 text-sm text-muted">Nenhuma tarefa para hoje.</p>
+        )}
+      </Section>
+
+      <Section title="Hábitos de hoje" href="/habitos" link="Ver hábitos">
+        {todayHabits.length > 0 ? (
+          <TodayHabits habits={todayHabits} today={today} />
+        ) : (
+          <p className="card p-4 text-sm text-muted">
+            {habits.length ? "Nenhum hábito marcado para hoje." : "Crie um hábito e acompanhe sua sequência aqui."}
+          </p>
+        )}
+      </Section>
+
+      {cards.some((c) => c.status) && (
+        <Section title="Fatura" href="/fatura" link="Ver fatura">
+          <div className="space-y-2">
+            {cards.map((c) => (
+              <CardSummary key={c.id} card={c} today={today} />
+            ))}
+          </div>
+        </Section>
+      )}
+
+      <Section title="Dinheiro" href="/dinheiro" link="Ver resumo">
+        <DailyAllowance income={money.income} expense={money.expense} bills={bills} today={today} />
+      </Section>
+
+      {soon.length > 0 && (
+        <Section title="Contas dos próximos 7 dias" href="/fixas" link="Contas fixas">
+          <ul className="card divide-y divide-border">
+            {soon.map(({ b, m }) => (
+              <BillRow key={`${b.id}-${m}`} bill={b} month={m} today={today} />
             ))}
           </ul>
-        )}
-      </section>
-
-      <NewTransaction accounts={data.accounts.map(({ id, name, kind }) => ({ id, name, kind }))} />
+        </Section>
+      )}
     </div>
   );
 }

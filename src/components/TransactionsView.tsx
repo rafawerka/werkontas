@@ -9,12 +9,12 @@ import { ConfirmDialog } from "./Dialogs";
 import { PlusIcon, TrashIcon } from "./Icons";
 import { TransactionForm, type EditableTransaction } from "./TransactionForm";
 
-export function AddButton({ onClick }: { onClick: () => void }) {
+export function AddButton({ onClick, label = "Novo lançamento" }: { onClick: () => void; label?: string }) {
   return (
     <button
       type="button"
       onClick={onClick}
-      aria-label="Novo lançamento"
+      aria-label={label}
       className="fixed right-4 z-20 grid size-14 place-items-center rounded-2xl bg-primary text-primary-fg shadow-[0_8px_24px_-8px_color-mix(in_srgb,var(--primary)_70%,transparent)] hover:brightness-110 sm:right-[max(1.5rem,calc(50vw-21rem))]"
       style={{ bottom: "calc(5.25rem + env(safe-area-inset-bottom))" }}
     >
@@ -23,7 +23,7 @@ export function AddButton({ onClick }: { onClick: () => void }) {
   );
 }
 
-/** Botão "+" com o formulário de novo lançamento (usado no Início). */
+/** Botão "+" com o formulário de novo lançamento (usado no resumo). */
 export function NewTransaction({ accounts }: { accounts: AccountOption[] }) {
   const [open, setOpen] = useState(false);
   const close = useCallback(() => setOpen(false), []);
@@ -35,7 +35,18 @@ export function NewTransaction({ accounts }: { accounts: AccountOption[] }) {
   );
 }
 
-export function TransactionsView({ transactions, accounts }: { transactions: TransactionRow[]; accounts: AccountOption[] }) {
+export function TransactionsView({
+  transactions,
+  accounts,
+  emptyMessage = "Nenhum lançamento neste mês. Toque no + para criar o primeiro.",
+  showYear = false,
+}: {
+  transactions: TransactionRow[];
+  accounts: AccountOption[];
+  emptyMessage?: string;
+  showYear?: boolean;
+}) {
+  const [allInstallments, setAllInstallments] = useState(false);
   const [editing, setEditing] = useState<EditableTransaction | "new" | null>(null);
   const [deleting, setDeleting] = useState<TransactionRow | null>(null);
   const [pending, startTransition] = useTransition();
@@ -47,8 +58,9 @@ export function TransactionsView({ transactions, accounts }: { transactions: Tra
   function confirmDelete() {
     if (!deleting) return;
     startTransition(async () => {
-      await deleteTransaction(deleting.id);
+      await deleteTransaction(deleting.id, allInstallments);
       setDeleting(null);
+      setAllInstallments(false);
       setEditing(null);
     });
   }
@@ -56,12 +68,14 @@ export function TransactionsView({ transactions, accounts }: { transactions: Tra
   return (
     <>
       {transactions.length === 0 ? (
-        <p className="py-16 text-center text-sm text-muted">Nenhum lançamento neste mês.</p>
+        <p className="py-16 text-center text-sm text-muted">{emptyMessage}</p>
       ) : (
         <div className="space-y-5">
           {[...groups.entries()].map(([date, items]) => (
             <section key={date}>
-              <h3 className="mb-2 px-1 text-sm font-semibold text-muted first-letter:uppercase">{dayLabel(date)}</h3>
+              <h3 className="mb-2 px-1 text-sm font-semibold text-muted first-letter:uppercase">{dayLabel(date)}
+                {showYear && ` de ${date.slice(0, 4)}`}
+              </h3>
               <ul className="card divide-y divide-border">
                 {items.map((t) => (
                   <li key={t.id} className="flex items-center gap-2">
@@ -73,7 +87,8 @@ export function TransactionsView({ transactions, accounts }: { transactions: Tra
                       <span className="min-w-0">
                         <span className="block truncate font-medium">{t.description}</span>
                         <span className="block truncate text-xs text-muted">
-                          {t.category} · {t.accountName}
+                          {t.category}
+                          {t.installmentTotal && ` · parcela ${t.installmentNumber} de ${t.installmentTotal}`} · {t.accountName}
                         </span>
                       </span>
                       <span className={`figure shrink-0 font-semibold ${t.kind === "receita" ? "text-income" : "text-expense"}`}>
@@ -116,8 +131,23 @@ export function TransactionsView({ transactions, accounts }: { transactions: Tra
           message={`"${deleting.description}" de ${formatBRL(deleting.amountCents)} será excluído. Essa ação não pode ser desfeita.`}
           pending={pending}
           onConfirm={confirmDelete}
-          onCancel={() => setDeleting(null)}
-        />
+          onCancel={() => {
+            setDeleting(null);
+            setAllInstallments(false);
+          }}
+        >
+          {deleting.installmentTotal && (
+            <label className="mt-3 flex items-start gap-2 text-sm">
+              <input
+                type="checkbox"
+                checked={allInstallments}
+                onChange={(e) => setAllInstallments(e.target.checked)}
+                className="mt-0.5 size-4 accent-[var(--primary)]"
+              />
+              Excluir também as outras parcelas desta compra
+            </label>
+          )}
+        </ConfirmDialog>
       )}
     </>
   );

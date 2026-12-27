@@ -1,12 +1,15 @@
 import { AppHeader } from "@/components/AppHeader";
-import { BottomNav } from "@/components/BottomNav";
+import { BottomNav, MoneyNav } from "@/components/BottomNav";
+import { CategoriesProvider } from "@/components/CategoriesProvider";
+import { getCategories } from "@/lib/category-store";
 
 export const dynamic = "force-dynamic";
 
-export default function AppLayout({ children }: { children: React.ReactNode }) {
+export default async function AppLayout({ children }: { children: React.ReactNode }) {
   return (
-    <>
+    <CategoriesProvider value={await getCategories()}>
       <AppHeader />
+      <MoneyNav />
       <main
         className="pb-nav mx-auto w-full max-w-lg px-4 sm:max-w-2xl sm:px-6"
         style={{ paddingTop: "1rem" }}
@@ -14,6 +17,6 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         {children}
       </main>
       <BottomNav />
-    </>
+    </CategoriesProvider>
   );
 }

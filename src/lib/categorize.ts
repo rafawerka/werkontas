@@ -80,3 +80,10 @@ export function isBillPayment(description: string, providerCategory?: string | n
   const text = normalizeText(description);
   return /pagamento (de |da )?fatura|pagto\.? ?(de )?fatura|pgto\.? ?(de )?fatura|pag\.? fatura|pagamento recebido|pagamento (do |de )?cartao|fatura (do )?cartao|pagamento nubank|nubank fatura/.test(text);
 }
+
+/** Dinheiro que só mudou de lugar: da conta para o cofrinho/caixinha ou de volta. */
+export function isSavingsMove(description: string): boolean {
+  return /^(dinheiro (reservado|retirado|guardado)|(aplicacao|resgate|deposito|retirada|transferencia|valor|reserva)\b.*\b(cofrinhos?|caixinhas?|reservas?)\b)/.test(
+    normalizeText(description),
+  );
+}

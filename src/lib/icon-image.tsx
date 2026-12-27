@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 
-/** Ícone do app: quadrado verde com três barras crescentes. */
+/** Ícone do app: quadrado azul-escuro com três barras crescentes. */
 export function appIcon(size: number) {
   const bar = (h: number) => (
     <div style={{ width: size * 0.13, height: size * h, background: "#ffffff", borderRadius: size * 0.03 }} />
@@ -11,7 +11,7 @@ export function appIcon(size: number) {
         style={{
           width: "100%",
           height: "100%",
-          background: "#1d6b58",
+          background: "#13265c",
           display: "flex",
           alignItems: "flex-end",
           justifyContent: "center",

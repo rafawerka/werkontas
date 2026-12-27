@@ -1,8 +1,10 @@
 import "server-only";
-import { and, asc, desc, eq, gte, lt, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gte, isNotNull, lt, sql, type SQL } from "drizzle-orm";
 import { getDb, schema } from "./db";
-import { monthRange } from "./dates";
-import { EXPENSE_CATEGORIES } from "./categories";
+import { monthRange, shiftMonth } from "./dates";
+import { normalizeText } from "./categorize";
+import { getCategories } from "./category-store";
+import { postDueRecurring } from "./recurring";
 import { backfillCounterparties, listRules } from "./rules";
 
 const { accounts, transactions, budgets, pluggyItems } = schema;
@@ -24,6 +26,7 @@ export async function getAccounts() {
 export type AccountOption = { id: number; name: string; kind: "debito" | "credito" };
 
 async function monthTotals(month: string) {
+  await postDueRecurring();
   const db = await getDb();
   const { start, end } = monthRange(month);
   return db
@@ -69,6 +72,7 @@ export async function getMonthOverview(month: string) {
         id: a.id,
         name: a.name,
         kind: a.kind,
+        bankBalance: a.kind === "debito" ? a.balanceCents : null,
         // Débito: entradas - saídas. Crédito: fatura = gastos - estornos.
         value: a.kind === "credito" ? t.expense - t.income : t.income - t.expense,
         income: t.income,
@@ -81,9 +85,8 @@ export async function getMonthOverview(month: string) {
   };
 }
 
-export async function getMonthTransactions(month: string) {
+async function selectTransactions(where: SQL | undefined) {
   const db = await getDb();
-  const { start, end } = monthRange(month);
   return db
     .select({
       id: transactions.id,
@@ -97,24 +100,92 @@ export async function getMonthTransactions(month: string) {
       source: transactions.source,
       counterparty: transactions.counterparty,
       counterpartyLabel: transactions.counterpartyLabel,
+      installmentGroup: transactions.installmentGroup,
+      installmentNumber: transactions.installmentNumber,
+      installmentTotal: transactions.installmentTotal,
     })
     .from(transactions)
     .innerJoin(accounts, eq(accounts.id, transactions.accountId))
-    .where(and(gte(transactions.date, start), lt(transactions.date, end)))
+    .where(where)
     .orderBy(desc(transactions.date), desc(transactions.id));
 }
 
-export type TransactionRow = Awaited<ReturnType<typeof getMonthTransactions>>[number];
+export async function getMonthTransactions(month: string) {
+  await postDueRecurring();
+  const { start, end } = monthRange(month);
+  return selectTransactions(and(gte(transactions.date, start), lt(transactions.date, end)));
+}
+
+/** Busca em todos os meses. O texto ignora acentos e maiúsculas. */
+export async function searchTransactions(filter: { text: string; category: string; accountId: number | null }) {
+  await postDueRecurring();
+  const rows = await selectTransactions(
+    and(
+      filter.category ? eq(transactions.category, filter.category) : undefined,
+      filter.accountId ? eq(transactions.accountId, filter.accountId) : undefined,
+    ),
+  );
+  const text = normalizeText(filter.text);
+  if (!text) return rows;
+  return rows.filter((r) => normalizeText(`${r.description} ${r.counterpartyLabel ?? ""}`).includes(text));
+}
+
+/** Receitas, despesas e gastos por categoria de cada mês, do mais antigo ao mais novo. */
+export async function getMonthlyHistory(lastMonth: string, count: number) {
+  await postDueRecurring();
+  const db = await getDb();
+  const first = shiftMonth(lastMonth, 1 - count);
+  const monthExpr = sql<string>`to_char(${transactions.date}, 'YYYY-MM')`;
+  const rows = await db
+    .select({
+      month: monthExpr,
+      kind: transactions.kind,
+      category: transactions.category,
+      total: sql<number>`sum(${transactions.amountCents})`.mapWith(Number),
+    })
+    .from(transactions)
+    .where(and(gte(transactions.date, `${first}-01`), lt(transactions.date, monthRange(lastMonth).end)))
+    .groupBy(monthExpr, transactions.kind, transactions.category);
+  return Array.from({ length: count }, (_, i) => {
+    const month = shiftMonth(first, i);
+    const own = rows.filter((r) => r.month === month);
+    const sum = (kind: "despesa" | "receita") => own.filter((r) => r.kind === kind).reduce((n, r) => n + r.total, 0);
+    return {
+      month,
+      income: sum("receita"),
+      expense: sum("despesa"),
+      categories: Object.fromEntries(own.filter((r) => r.kind === "despesa").map((r) => [r.category, r.total])) as Record<
+        string,
+        number
+      >,
+    };
+  });
+}
+export type MonthHistory = Awaited<ReturnType<typeof getMonthlyHistory>>[number];
+
+/** Quanto das próximas faturas já está comprometido com parcelas. */
+export async function getUpcomingInstallments(fromMonth: string) {
+  const db = await getDb();
+  const monthExpr = sql<string>`to_char(${transactions.date}, 'YYYY-MM')`;
+  return db
+    .select({ month: monthExpr, total: sql<number>`sum(${transactions.amountCents})`.mapWith(Number) })
+    .from(transactions)
+    .where(and(isNotNull(transactions.installmentGroup), gte(transactions.date, `${fromMonth}-01`)))
+    .groupBy(monthExpr)
+    .orderBy(monthExpr);
+}
+
+export type TransactionRow = Awaited<ReturnType<typeof selectTransactions>>[number];
 
 export async function getBudgetOverview(month: string) {
   const db = await getDb();
-  const [limits, rows] = await Promise.all([db.select().from(budgets), monthTotals(month)]);
+  const [limits, rows, categories] = await Promise.all([db.select().from(budgets), monthTotals(month), getCategories()]);
   const spent = new Map<string, number>();
   for (const r of rows) {
     if (r.kind === "despesa") spent.set(r.category, (spent.get(r.category) ?? 0) + r.total);
   }
   const limitMap = new Map(limits.map((b) => [b.category, b.limitCents]));
-  return EXPENSE_CATEGORIES.map((category) => ({
+  return categories.despesa.map((category) => ({
     category,
     limitCents: limitMap.get(category) ?? 0,
     spentCents: spent.get(category) ?? 0,

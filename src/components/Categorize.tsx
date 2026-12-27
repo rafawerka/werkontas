@@ -3,11 +3,11 @@
 import Link from "next/link";
 import { useState, useTransition } from "react";
 import { quickAdd, removeCategoryRule, setCounterpartyCategory } from "@/app/actions";
-import { categoriesFor } from "@/lib/categories";
 import { formatBRL } from "@/lib/money";
 import { parseQuickEntry } from "@/lib/quick-entry";
 import type { CounterpartyGroup } from "@/lib/queries";
 import type { CategoryRule } from "@/lib/db/schema";
+import { useCategories } from "./CategoriesProvider";
 import { Sheet } from "./Dialogs";
 import { PlusIcon, TrashIcon } from "./Icons";
 
@@ -69,6 +69,7 @@ export function QuickEntry() {
 }
 
 export function CounterpartyList({ groups, kind }: { groups: CounterpartyGroup[]; kind: "despesa" | "receita" }) {
+  const categories = useCategories()[kind];
   const [selected, setSelected] = useState<CounterpartyGroup | null>(null);
   const [remember, setRemember] = useState(true);
   const [message, setMessage] = useState<Message>(null);
@@ -141,7 +142,7 @@ export function CounterpartyList({ groups, kind }: { groups: CounterpartyGroup[]
             {formatBRL(selected.totalCents)}. Ex.: {selected.lastDescription}
           </p>
           <div className="grid grid-cols-2 gap-2">
-            {categoriesFor(kind).map((c) => {
+            {categories.map((c) => {
               const current = selected.categories.length === 1 && selected.categories[0] === c;
               return (
                 <button

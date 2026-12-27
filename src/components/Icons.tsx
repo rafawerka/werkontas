@@ -107,3 +107,68 @@ export const MoonIcon = (p: P) => (
     <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" />
   </Svg>
 );
+
+export const TodayIcon = (p: P) => (
+  <Svg {...p}>
+    <rect x="3.5" y="3.5" width="7" height="9" rx="1.5" />
+    <rect x="13.5" y="3.5" width="7" height="5" rx="1.5" />
+    <rect x="13.5" y="11.5" width="7" height="9" rx="1.5" />
+    <rect x="3.5" y="15.5" width="7" height="5" rx="1.5" />
+  </Svg>
+);
+export const CheckIcon = (p: P) => (
+  <Svg {...p}>
+    <path d="m5 12.5 4.5 4.5L19 7.5" />
+  </Svg>
+);
+export const TaskIcon = (p: P) => (
+  <Svg {...p}>
+    <rect x="3.5" y="3.5" width="17" height="17" rx="4" />
+    <path d="m8 12.5 3 3 5.5-6.5" />
+  </Svg>
+);
+export const CalendarIcon = (p: P) => (
+  <Svg {...p}>
+    <rect x="3.5" y="5" width="17" height="15.5" rx="2" />
+    <path d="M3.5 10h17M8 3v4M16 3v4" />
+  </Svg>
+);
+export const MoreIcon = (p: P) => (
+  <Svg {...p}>
+    <path d="M4 7h16M4 12h16M4 17h16" />
+  </Svg>
+);
+export const FlameIcon = (p: P) => (
+  <Svg {...p}>
+    <path d="M12 3c.5 3.5 5.5 5.5 5.5 11a5.5 5.5 0 0 1-11 0c0-2 1-3.5 2-4.5.3 1.6 1 2.4 2 2.8C10 9 10.5 5.5 12 3Z" />
+  </Svg>
+);
+export const NoteIcon = (p: P) => (
+  <Svg {...p}>
+    <path d="M5 3.5h9l5 5v12H5v-17Z" />
+    <path d="M14 3.500v5h5M8.5 13h7M8.5 16.500h5" />
+  </Svg>
+);
+export const CartIcon = (p: P) => (
+  <Svg {...p}>
+    <path d="M3 4h2.500l2 11h10l2-8H6.2" />
+    <circle cx="9" cy="19" r="1.3" />
+    <circle cx="16.5" cy="19" r="1.3" />
+  </Svg>
+);
+export const DownloadIcon = (p: P) => (
+  <Svg {...p}>
+    <path d="M12 4v12M7 11l5 5 5-5M4 20h16" />
+  </Svg>
+);
+export const StarIcon = (p: P) => (
+  <Svg {...p}>
+    <path d="m12 3.5 2.6 5.4 5.9.8-4.3 4.1 1 5.900L12 16.900l-5.2 2.8 1-5.900L3.5 9.700l5.9-.8L12 3.500Z" />
+  </Svg>
+);
+export const SearchIcon = (p: P) => (
+  <Svg {...p}>
+    <circle cx="11" cy="11" r="6.5" />
+    <path d="m16 16 4.5 4.5" />
+  </Svg>
+);

@@ -1,5 +1,5 @@
 import type { TxKind } from "../categories";
-import { categorize, isBillPayment } from "../categorize";
+import { categorize, isBillPayment, isSavingsMove } from "../categorize";
 import { counterpartyFromDescription, counterpartyFromDocument, type Counterparty } from "../counterparty";
 import { toLocalDate } from "../dates";
 
@@ -54,6 +54,7 @@ export function pluggyCounterparty(tx: PluggyTransaction, kind: TxKind): Counter
  * - Cartão de crédito (doc. da Pluggy): valor positivo = compra (despesa),
  *   negativo = pagamento/estorno. O campo `type` não é confiável em cartões.
  *   Estornos (negativos que não são pagamento de fatura) = receita no cartão.
+ * - Dinheiro indo e voltando de cofrinhos/caixinhas é ignorado.
  * - Pagamentos de fatura são ignorados nos dois lados para não contar duas vezes.
  */
 export function mapPluggyTransaction(
@@ -63,6 +64,8 @@ export function mapPluggyTransaction(
   const amountCents = Math.round(Math.abs(tx.amount) * 100);
   if (!amountCents) return null;
   if (isBillPayment(tx.description, tx.category)) return null;
+  // Guardar no cofrinho não é gasto, e tirar de lá não é receita.
+  if (accountType !== "CREDIT" && isSavingsMove(tx.description)) return null;
 
   let kind: TxKind;
   if (accountType === "CREDIT") {

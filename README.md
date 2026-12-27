@@ -1,6 +1,6 @@
 # werkontas
 
-Controle financeiro pessoal (um único usuário), em português, mobile-first e instalável como PWA.
+Dinheiro, tarefas e rotina num lugar só (um único usuário), em português, mobile-first e instalável como PWA.
 
 - Next.js (App Router) + TypeScript + Tailwind
 - Postgres (Neon ou Supabase) com Drizzle ORM
@@ -12,11 +12,19 @@ Controle financeiro pessoal (um único usuário), em português, mobile-first e 
 
 | Tela | O que tem |
 | --- | --- |
-| Início | Saldo do mês, receitas, despesas, resumo por conta, gastos por categoria, navegação entre meses |
-| Lançamentos | Lista do mês agrupada por dia; tocar edita, ícone de lixeira exclui (com confirmação); botão "+" cria |
-| Categorizar | Lançamento rápido por texto ("gastei 50 com comida"), gastos agrupados por recebedor e regras automáticas |
-| Orçamento | Limite mensal por categoria com barra (amarela acima de 80%, vermelha acima de 100%) |
-| Contas | Renomear contas, conectar banco, sincronizar agora, importar CSV/OFX, sair |
+| Hoje | Compromissos, tarefas e hábitos do dia, quanto dá para gastar por dia, contas dos próximos 7 dias e anotação rápida de tarefa ou gasto |
+| Dinheiro: Resumo | Saldo do mês, receitas, despesas, saldo por conta, dinheiro guardado (cofrinhos), gastos por categoria, navegação entre meses |
+| Dinheiro: Lançamentos | Lista do mês por dia, busca em todos os meses por nome, categoria e conta; compras parceladas (até 24x) |
+| Dinheiro: Fatura | Fatura aberta e fechada do cartão, dias de fechamento e vencimento, limite, compras da fatura e aviso diário no celular |
+| Dinheiro: Fixas | Contas e receitas que se repetem todo mês; lançadas sozinhas no vencimento ou marcadas à mão |
+| Dinheiro: Orçamento | Limite mensal por categoria com barra (amarela acima de 80%, vermelha acima de 100%) |
+| Dinheiro: Metas | Quanto falta juntar e quanto guardar por mês até o prazo |
+| Dinheiro: Análise | Receitas e despesas dos últimos 6 meses, comparação com o mês anterior e parcelas futuras |
+| Dinheiro: Categorizar | Lançamento rápido por texto ("gastei 50 com comida"), gastos agrupados por recebedor e regras automáticas |
+| Dinheiro: Contas | Renomear contas, conectar banco, importar CSV/OFX, criar categorias, baixar planilha CSV, sair |
+| Tarefas | Atrasadas, hoje, próximas e sem data; com repetição, detalhes e prioridade |
+| Agenda | Calendário do mês com compromissos, tarefas com data e contas fixas |
+| Mais | Hábitos (com sequência), listas (mercado etc.), notas e atalho para contas |
 
 ## Rodando localmente
 
@@ -42,7 +50,7 @@ npm run dev
 
 Abra http://localhost:3000. As contas "Mercado Pago (débito)" e "Nubank (crédito)" são criadas no primeiro acesso.
 
-Testes (formatação de valores, mapeamento da Pluggy e importação):
+Testes (formatação de valores, repetições, parcelas, mapeamento da Pluggy e importação):
 
 ```bash
 npm test
@@ -76,12 +84,16 @@ A URL vai em `DATABASE_URL`. As tabelas são criadas automaticamente no deploy (
 Segue o guia oficial de uso pessoal: https://docs.pluggy.ai/en/docs/guides/meu-pluggy-personal-use
 
 1. Crie sua conta em https://meu.pluggy.ai e conecte o Mercado Pago e o Nubank. Cada banco pede a autorização do Open Finance no app do próprio banco.
-2. Entre em https://dashboard.pluggy.ai com a mesma conta e crie uma aplicação. Em Customization > Connectors (grupo Personal), confirme que o MeuPluggy está ativado.
-3. Na página Applications, copie o Client ID. Gere o Client Secret com "Generate new secret": ele só aparece uma vez.
-4. Coloque os dois em `PLUGGY_CLIENT_ID` e `PLUGGY_CLIENT_SECRET`.
-5. No app, em Contas, toque em "Conectar banco" e escolha MeuPluggy. Cada banco conectado vira uma conexão.
-   Se o widget não abrir, use a opção "Conectar pelo itemId": no dashboard, abra Applications > sua aplicação > Demo, conecte o MeuPluggy e copie o itemId de cada banco em Connected Items.
+2. Em "Acesso à API", ative o acesso e escolha as conexões que o app pode ler.
+3. Copie o Client ID e o Client Secret para `PLUGGY_CLIENT_ID` e `PLUGGY_CLIENT_SECRET`.
+4. Reinicie o app (ou refaça o deploy) e, em Dinheiro > Contas, cole o itemId de cada banco em "Conectar pelo itemId".
+5. Em Dinheiro > Fatura, confira os dias de fechamento e vencimento do cartão.
 6. A primeira sincronização busca os últimos 12 meses. Depois, o cron diário e o botão "Sincronizar agora" buscam os 15 dias anteriores à última sincronização, sem duplicar nada (o id da transação da Pluggy é único no banco).
+
+O que vem de cada banco:
+- **Fatura:** o Open Finance manda as faturas fechadas, o vencimento e o limite, mas não o dia do fechamento. O app sugere 7 dias antes do vencimento, e o dia pode ser corrigido na tela Fatura. A fatura aberta é a soma das compras desde o último fechamento.
+- **Cofrinhos:** vêm separados do saldo da conta, no campo `bankData.reservedBalances`, que a Pluggy não documenta. Se o banco não mandar esse campo, eles não aparecem. Guardar ou retirar dinheiro do cofrinho não conta como gasto nem receita.
+- **Lançamentos já anotados à mão:** se o banco trouxer um com mesmo valor e conta, com até 2 dias de diferença, o app liga os dois em vez de duplicar.
 
 Limites do MeuPluggy, segundo a documentação:
 - Gratuito para uso pessoal, até 5 conexões, sem uso comercial. Não expira com o trial de 15 dias do dashboard.
@@ -93,8 +105,8 @@ Limites do MeuPluggy, segundo a documentação:
 
 1. Suba o projeto para um repositório no GitHub e importe em https://vercel.com/new.
 2. Em Settings > Environment Variables, cadastre todas as variáveis da tabela acima.
-3. Faça o deploy. O `vercel.json` registra um cron diário (`0 10 * * *`, ou seja, 7h no horário de Brasília) para `/api/cron/sync`.
-4. No celular, abra o site e use "Adicionar à tela inicial" para instalar o app.
+3. Faça o deploy. O `vercel.json` registra dois crons diários: 7h (Brasília) para sincronizar os bancos e 8h para mandar o aviso no celular. No plano gratuito, a Vercel pode atrasar até uma hora.
+4. No celular, abra o site e use "Adicionar à tela inicial" para instalar o app. Depois, em Dinheiro > Fatura, toque em "Ligar aviso neste aparelho". No iPhone, o aviso só funciona com o app instalado na tela de início.
 
 ## Como os lançamentos são interpretados
 

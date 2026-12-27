@@ -15,10 +15,5 @@ export const INCOME_CATEGORIES = ["Bolsa", "Salário", "Renda extra", "Outros"] 
 
 export type TxKind = "despesa" | "receita";
 
-export function categoriesFor(kind: TxKind): readonly string[] {
-  return kind === "receita" ? INCOME_CATEGORIES : EXPENSE_CATEGORIES;
-}
-
-export function isValidCategory(kind: TxKind, category: string): boolean {
-  return categoriesFor(kind).includes(category);
-}
+/** Nomes por tipo, incluindo as categorias criadas no app (ver category-store.ts). */
+export type CategoryLists = Record<TxKind, string[]>;

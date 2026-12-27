@@ -2,10 +2,12 @@
 
 import { useActionState, useEffect, useState } from "react";
 import { saveTransaction, type ActionState } from "@/app/actions";
-import { categoriesFor, type TxKind } from "@/lib/categories";
+import type { TxKind } from "@/lib/categories";
 import { todayISO } from "@/lib/dates";
-import { formatAmountInput } from "@/lib/money";
+import { formatAmountInput, formatBRL, parseAmount } from "@/lib/money";
+import { splitInstallments } from "@/lib/schedule";
 import type { AccountOption } from "@/lib/queries";
+import { useCategories } from "./CategoriesProvider";
 import { MoneyInput } from "./MoneyInput";
 import { Sheet } from "./Dialogs";
 
@@ -33,8 +35,12 @@ export function TransactionForm({
 }) {
   const [state, action, pending] = useActionState<ActionState, FormData>(saveTransaction, null);
   const [kind, setKind] = useState<TxKind>(transaction?.kind ?? "despesa");
-  const [category, setCategory] = useState(transaction?.category ?? categoriesFor("despesa")[0]);
-  const categories = categoriesFor(kind);
+  const lists = useCategories();
+  const [category, setCategory] = useState(transaction?.category ?? lists.despesa[0]);
+  const categories = lists[kind];
+  const [amount, setAmount] = useState("");
+  const [installments, setInstallments] = useState(1);
+  const total = parseAmount(amount) ?? 0;
 
   useEffect(() => {
     if (state?.ok) onClose();
@@ -42,7 +48,7 @@ export function TransactionForm({
 
   function changeKind(next: TxKind) {
     setKind(next);
-    const list = categoriesFor(next);
+    const list = lists[next];
     if (!list.includes(category)) setCategory(list[0]);
   }
 
@@ -75,6 +81,7 @@ export function TransactionForm({
             placeholder="0,00"
             defaultValue={transaction ? formatAmountInput(transaction.amountCents) : ""}
             autoFocus={!transaction}
+            onValueChange={setAmount}
           />
         </label>
 
@@ -108,6 +115,30 @@ export function TransactionForm({
           <span className="mb-1 block text-sm text-muted">Data</span>
           <input type="date" name="date" required defaultValue={transaction?.date ?? todayISO()} className="field" />
         </label>
+
+        {!transaction && kind === "despesa" && (
+          <label className="block">
+            <span className="mb-1 block text-sm text-muted">Parcelas</span>
+            <select
+              name="installments"
+              value={installments}
+              onChange={(e) => setInstallments(Number(e.target.value))}
+              className="field"
+            >
+              <option value={1}>À vista</option>
+              {Array.from({ length: 23 }, (_, i) => i + 2).map((n) => (
+                <option key={n} value={n}>
+                  {n}x{total >= n ? ` de ${formatBRL(splitInstallments(total, n)[0])}` : ""}
+                </option>
+              ))}
+            </select>
+            {installments > 1 && (
+              <span className="mt-1 block text-xs text-muted">
+                Informe o valor total da compra. Entra uma parcela por mês, a partir da data acima.
+              </span>
+            )}
+          </label>
+        )}
 
         {transaction && (category !== transaction.category || kind !== transaction.kind) && (
           <label className="flex items-start gap-2 rounded-xl bg-surface-2 p-3 text-sm">

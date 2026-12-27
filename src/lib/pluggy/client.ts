@@ -81,11 +81,59 @@ export interface PluggyAccount {
   type: PluggyAccountType;
   name: string;
   marketingName?: string | null;
+  balance?: number | null;
+  bankData?: {
+    /** "260/0001/12345-6": o começo é o código do banco. */
+    transferNumber?: string | null;
+    /** Cofrinhos e reservas. Não está na documentação da Pluggy; vem à parte do saldo. */
+    reservedBalances?:
+      | {
+          identification?: string | null;
+          name?: string | null;
+          availableAmounts?: { amount: number; currencyCode?: string | null }[] | null;
+        }[]
+      | null;
+  } | null;
+  creditData?: {
+    balanceCloseDate?: string | null;
+    balanceDueDate?: string | null;
+    creditLimit?: number | null;
+    availableCreditLimit?: number | null;
+  } | null;
 }
 
 export async function listAccounts(itemId: string): Promise<PluggyAccount[]> {
   const { results } = await pluggyFetch<{ results: PluggyAccount[] }>(
     `/accounts?itemId=${encodeURIComponent(itemId)}`,
+  );
+  return results;
+}
+
+export interface PluggyBill {
+  id: string;
+  dueDate: string;
+  billClosingDate?: string | null;
+  totalAmount: number;
+  minimumPaymentAmount?: number | null;
+  payments?: { amount: number }[] | null;
+}
+
+export async function listCardBills(accountId: string): Promise<PluggyBill[]> {
+  const { results } = await pluggyFetch<{ results: PluggyBill[] }>(`/bills?accountId=${encodeURIComponent(accountId)}`);
+  return results;
+}
+
+export interface PluggyInvestment {
+  id: string;
+  name: string;
+  balance: number;
+  currencyCode?: string | null;
+  status?: string | null;
+}
+
+export async function listInvestments(itemId: string): Promise<PluggyInvestment[]> {
+  const { results } = await pluggyFetch<{ results: PluggyInvestment[] }>(
+    `/investments?itemId=${encodeURIComponent(itemId)}`,
   );
   return results;
 }
